@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoe ontstaat je basistarief?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: rustig, uitleggend, collega-tot-collega; geen jargon zonder uitleg.
+IDEA: een rekenblad van de NZa dat je zelf mag bedienen — kostenbalk + omzetbalk.
+PICTURE: live rekenhulp: twee balken (kosten vs omzet) en een groot resultaat voor het basistarief.
+COLOUR and TYPE: hemelsblauw veld, wit, inkt #10223a, oranje voor het effect; Outfit + Inter.
+LAYOUT: kop in blauwe band, rekenhulp direct eronder, daarna uitleg in stappen, kanttekeningen, bronnen.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8eef5);--soft:light-dark(#4a5b70,#a9b7c7);
+--sky:light-dark(#4fb3e8,#1d5f86);--skyink:light-dark(#0b2540,#f2f8fc);--panel:light-dark(#f2f7fb,#12223a);
+--line:light-dark(#d6e2ec,#25395a);--or:#ff7a1a;--s1:light-dark(#10223a,#8fd0f2);--s2:light-dark(#9fd3f1,#3a6f93);--up:light-dark(#0f6b3a,#6fd39a);--down:light-dark(#b8410a,#ff9a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:600}
+h3{font-size:19px;font-weight:600}
+p{max-width:68ch;margin:0 0 1em}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink)}
+.top p{font-size:18px;max-width:62ch}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,28px)}
+.ctl{margin-bottom:22px}
+.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:15px}
+.ctl label output{font-family:Outfit,sans-serif;font-size:18px;white-space:nowrap;color:var(--ink)}
+.ctl small{display:block;color:var(--soft);font-size:13.5px;line-height:1.45;margin-top:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--or);margin:0;cursor:pointer}
+input[type=range]:focus-visible{outline:3px solid var(--or);outline-offset:2px;border-radius:6px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.presets button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.presets button:hover{border-color:var(--or)}
+.presets button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.big b{font:700 clamp(48px,7vw,76px)/1 Outfit,sans-serif;white-space:nowrap}
+.big span{font-size:17px;color:var(--soft);max-width:22ch;line-height:1.35}
+.bars{margin:22px 0 8px}
+.bar{margin-bottom:16px}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;margin-bottom:5px}
+.bar .lab span:last-child{white-space:nowrap;font-weight:500;color:var(--soft)}
+.track{height:34px;border-radius:6px;background:light-dark(#e6eef5,#1a2c47);overflow:hidden;display:flex}
+.track i{display:block;height:100%;transition:width .35s ease}
+.a{background:var(--s1)}.b{background:var(--s2)}.c{background:var(--or)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--soft);margin:-2px 0 20px}
+.key em{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.key em::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.who div{border-top:3px solid var(--line);padding-top:10px}
+.who h3{font-size:16px;margin-bottom:4px}
+.who p{font-size:14px;color:var(--soft);margin:0 0 6px}
+.who b{font:700 26px/1.1 Outfit,sans-serif;white-space:nowrap}
+.pos{color:var(--up)}.neg{color:var(--down)}
+.note{font-size:13.5px;color:var(--soft);margin-top:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:20px}
+.steps div{background:var(--panel);border-radius:14px;padding:20px}
+.steps .n{font:700 34px/1 Outfit,sans-serif;color:var(--or);display:block;margin-bottom:8px}
+.steps p{font-size:15px;margin:0}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 32px;margin-top:16px}
+.lessons p{border-left:3px solid var(--or);padding-left:14px;font-size:15.5px}
+.alt{background:var(--panel)}
+ul{padding-left:1.2em;max-width:70ch}li{margin-bottom:.5em}
+a{color:inherit;text-underline-offset:3px}
+footer{font-size:13.5px;color:var(--soft)}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.result{order:-1}}
+@media(max-width:420px){.who{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<h1>Meer doen naast het basisaanbod: wie betaalt de rekening?</h1>
+<p>Het tarief voor inschrijving en consult wordt elke paar jaar opnieuw berekend door de NZa. Daarbij telt mee hoeveel praktijken verdienen buiten die tarieven. Schuif hieronder en zie wat dat doet met het basistarief, voor praktijken die meedoen en voor praktijken die niet meedoen.</p>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap tool">
+<div class="card">
+<h2>Schuif zelf</h2>
+<div class="presets" role="group" aria-label="Voorbeelden">
+<button type="button" data-p="50,60,0,60">Meer ketenzorg</button>
+<button type="button" data-p="-50,60,0,60">Ketenzorg afstoten</button>
+<button type="button" data-p="0,60,10,100">Meer consulten</button>
+<button type="button" data-p="50,60,0,5">Alleen mijn praktijk</button>
+<button type="button" data-p="0,60,0,60">Opnieuw</button>
+</div>
+<div class="ctl">
+<label for="dn">Omzet naast het basisaanbod <output id="o-dn"></output></label>
+<input id="dn" type="range" min="-80" max="120" step="5" value="50">
+<small>Per praktijk per jaar: ketenzorg (segment 2), zorgvernieuwing (segment 3) en andere zorg met vrije prijzen. Links is minder doen, rechts is meer doen.</small>
+</div>
+<div class="ctl">
+<label for="k">Wat die activiteit zelf kost <output id="o-k"></output></label>
+<input id="k" type="range" min="0" max="100" step="5" value="60">
+<small>Deel van die omzet dat opgaat aan praktijkondersteuner, assistentie, ruimte en ICT.</small>
+</div>
+<div class="ctl">
+<label for="v">Consulten en verrichtingen in het basisaanbod <output id="o-v"></output></label>
+<input id="v" type="range" min="-20" max="20" step="1" value="0">
+<small>Meer of minder declaraties in segment 1, met dezelfde praktijkkosten.</small>
+</div>
+<div class="ctl">
+<label for="p">Hoeveel praktijken doen dit? <output id="o-p"></output></label>
+<input id="p" type="range" min="0" max="100" step="5" value="60">
+<small>De NZa rekent met het landelijk gemiddelde. Doet maar één praktijk het, dan verandert het tarief vrijwel niet.</small>
+</div>
+</div>
+
+<div class="card result" aria-live="polite">
+<div class="big"><b id="tar"></b><span>basistarief (inschrijving en consult) na de volgende herijking</span></div>
+<div class="bars">
+<div class="bar"><div class="lab"><span>Kosten van de gemiddelde praktijk, inclusief norminkomen</span><span id="l-c"></span></div>
+<div class="track"><i class="a" id="c1"></i><i class="b" id="c2"></i></div></div>
+<div class="bar"><div class="lab"><span>Omzet van de gemiddelde praktijk</span><span id="l-r"></span></div>
+<div class="track"><i class="a" id="r1"></i><i class="b" id="r2"></i></div></div>
+</div>
+<div class="key"><em style="--c:var(--s1)">via basistarief (segment 1)</em><em style="--c:var(--s2)">via ketenzorg en vrije prijzen</em></div>
+<div class="who">
+<div><h3>Praktijk die meedoet</h3><p>Direct effect per jaar</p><b id="d-now"></b><p style="margin-top:8px">Na de herijking</p><b id="d-after"></b></div>
+<div><h3>Praktijk die niet meedoet</h3><p>Direct effect per jaar</p><b>€ 0</b><p style="margin-top:8px">Na de herijking</p><b id="n-after"></b></div>
+</div>
+<p class="note">“Na de herijking” is wat de praktijkhouder overhoudt boven of onder het norminkomen, vergeleken met nu. Indexatie is buiten beschouwing gelaten.</p>
+</div>
+</div>
+<div class="wrap"><p class="note">Rekenvoorbeeld met afgeronde, verzonnen bedragen voor een gemiddelde praktijk: € 300.000 omzet uit het basistarief, € 100.000 uit ketenzorg en vrije prijzen en € 400.000 kosten inclusief norminkomen. Dat ligt dicht bij de verhouding van ongeveer 74% / 26% uit het NZa-kostprijsonderzoek over 2022. Echte praktijken verschillen.</p></div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Zo rekent de NZa het basistarief uit</h2>
+<p>De NZa bepaalt niet wat jij verdient. Zij stelt maximumtarieven vast die gemiddeld de kosten moeten dekken. Dat gaat in vier stappen.</p>
+<div class="steps">
+<div><span class="n">1</span><h3>Kosten meten</h3><p>Om de paar jaar volgt een kostprijsonderzoek bij een steekproef van praktijken. Het laatste ging over 2022 en bepaalt de tarieven vanaf 2025. Tussendoor worden de tarieven alleen geïndexeerd.</p></div>
+<div><span class="n">2</span><h3>Norminkomen erbij</h3><p>Voor de praktijkhouder telt de NZa een vast bedrag mee, de normatieve arbeidskostencomponent. In 2026 is dat € 219.479 per fulltime praktijkhouder (36 uur, 46 weken). Het is geen salaris: wat je overhoudt hangt af van je omzet en kosten.</p></div>
+<div><span class="n">3</span><h3>Verdelen naar omzet</h3><p>Praktijken verdienen ook buiten de NZa-tarieven, zoals met ketenzorg. De NZa neemt aan dat elke euro omzet evenveel winst oplevert. Komt 74% van de omzet uit het basistarief, dan moet het basistarief ook 74% van de kosten dekken.</p></div>
+<div><span class="n">4</span><h3>Delen door het aantal</h3><p>Dat deel van de kosten wordt verdeeld over alle gedeclareerde inschrijvingen, consulten en verrichtingen. Meer declaraties bij gelijke kosten betekent dus een lager bedrag per stuk.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Wat je hieruit kunt halen</h2>
+<div class="lessons">
+<p><strong>Voor jou lonend, voor de groep afgeroomd.</strong> Wie meer ketenzorg doet, verdient direct meer. Doen veel praktijken dat, dan zakt bij de volgende herijking het basistarief voor iedereen, ook voor wie niet meedoet.</p>
+<p><strong>Het effect komt jaren later.</strong> Wat praktijken nu doen, komt pas in beeld bij het volgende kostprijsonderzoek. Tot die tijd merk je er niets van.</p>
+<p><strong>Minder doen werkt omgekeerd, maar ook pas later.</strong> Stoppen praktijken met activiteiten buiten het basisaanbod, dan stijgt het basistarief bij de volgende herijking. Wie stopt, levert eerst omzet in.</p>
+<p><strong>Meer declareren verlaagt het bedrag per declaratie.</strong> Als het aantal consulten of verrichtingen stijgt zonder dat de kosten meestijgen, daalt het tarief per stuk bij de volgende berekening.</p>
+<p><strong>Het gaat niet om je inkomen.</strong> De NZa verrekent niet wat jij persoonlijk verdient. Wat telt is de verhouding in omzet en het aantal declaraties van de gemiddelde praktijk.</p>
+<p><strong>Er is ook een landelijke rem.</strong> De minister stelt een maximaal bedrag voor de huisartsenzorg vast. Wordt dat overschreden, dan kan via het macrobeheersinstrument geld worden teruggehaald.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Wat speelt er nu</h2>
+<ul>
+<li>Het College van Beroep voor het bedrijfsleven oordeelde op 18 november 2025 dat de NZa de tarieven 2023–2025 onvoldoende had onderbouwd, onder meer voor huisvesting en het norminkomen.</li>
+<li>Op 30 juni 2026 verhoogde de NZa de tarieven voor 2025 en 2026 gemiddeld met 2,2%, vooral voor huisvesting. De rekenmethode met verdeling naar omzet bleef staan.</li>
+<li>De LHV vindt dat de NZa de uren van praktijkhouders nog steeds ongelijk meetelt: boven 36 uur per week telt niets extra mee. Het beroep dient op 19 januari 2027 bij het CBb.</li>
+</ul>
+<h3 style="margin-top:28px">Kanttekeningen bij dit voorbeeld</h3>
+<ul>
+<li>Het is een vereenvoudiging. De NZa rekent met een steekproef van ruim 300 praktijken en verdeelt de kosten over veel verschillende prestaties.</li>
+<li>Niet alle opbrengsten tellen mee. In eerdere berekeningen liet de NZa bijvoorbeeld ANW-diensten en resultaatbeloning buiten de verhouding.</li>
+<li>Of inkomsten uit nevenfuncties meetellen, hangt af van of ze in de jaarrekening van de praktijk staan.</li>
+<li>Dit is geen officiële publicatie van de LHV of de NZa, maar een rekenvoorbeeld om het principe uit te leggen.</li>
+</ul>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<h3>Bronnen</h3>
+<ul>
+<li><a href="https://www.nza.nl/actueel/nieuws/2026/06/30/huisartsen-krijgen-vanaf-2025-ruim-euro-60-miljoen-per-jaar-extra-om-te-investeren-in-huisvesting">NZa, 30 juni 2026: aangepaste tarieven 2025 en 2026</a></li>
+<li><a href="https://puc.overheid.nl/nza/doc/PUC_763995_22/1/">NZa, Beleidsregel huisartsenzorg 2025 en Verantwoording tarieven 2025 (omzet als verdeelsleutel)</a></li>
+<li><a href="https://puc.overheid.nl/nza/doc/PUC_274340_22/">NZa, toelichting op de verdeling naar omzetverhouding (eerdere beleidsregel)</a></li>
+<li><a href="https://www.lhv.nl/nieuws/tarieven-dezelfde-inzet-toch-een-andere-rekensom/">LHV, november 2026: Tarieven, dezelfde inzet, toch een andere rekensom</a></li>
+<li><a href="https://www.nza.nl/actueel/nieuws/2025/11/25/uitspraak-cbb-over-tarieven-huisartsenzorg">NZa over de CBb-uitspraak van 18 november 2025</a></li>
+</ul>
+<p>Stand van zaken december 2026.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const eur=new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const sgn=x=>(x>0?'+':x<0?'−':'')+eur.format(Math.abs(Math.round(x/100)*100));
+const pct=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1).replace('.',',')+'%';
+const R0=300000,N0=100000,C0=400000;
+const ids=['dn','k','v','p'];
+const cls=(el,x)=>{el.classList.remove('pos','neg');if(Math.abs(x)>=50)el.classList.add(x>0?'pos':'neg')};
+
+function calc(dn,k,v,p){
+  const N=N0+p*dn, C=C0+p*k*dn, R=R0*(1+p*v);
+  const f=C/(R+N);                       // nieuw tarief t.o.v. nu
+  const doerNow=dn*(1-k)+R0*v;
+  const doerAfter=dn*(1-k)+R0*(1+v)*f-R0;
+  const nonAfter=R0*f-R0;
+  return {N,C,R,f,doerNow,doerAfter,nonAfter,s:R/(R+N)};
+}
+
+function draw(){
+  const dn=+$('dn').value*1000,k=+$('k').value/100,v=+$('v').value/100,p=+$('p').value/100;
+  $('o-dn').textContent=sgn(dn);
+  $('o-k').textContent=Math.round(k*100)+'%';
+  $('o-v').textContent=(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v*100))+'%';
+  $('o-p').textContent=Math.round(p*100)+'%';
+  const r=calc(dn,k,v,p);
+  const t=$('tar');t.textContent=pct((r.f-1)*100);cls(t,(r.f-1)*1e5);
+  const max=Math.max(r.C,r.R+r.N,560000);
+  const cS1=r.s*r.C;
+  $('c1').style.width=(cS1/max*100)+'%';$('c2').style.width=((r.C-cS1)/max*100)+'%';
+  $('r1').style.width=(r.R/max*100)+'%';$('r2').style.width=(r.N/max*100)+'%';
+  $('l-c').textContent=eur.format(Math.round(r.C/1000)*1000);
+  $('l-r').textContent=eur.format(Math.round((r.R+r.N)/1000)*1000);
+  [['d-now',r.doerNow],['d-after',r.doerAfter],['n-after',r.nonAfter]].forEach(([id,x])=>{const el=$(id);el.textContent=Math.abs(x)<50?'€ 0':sgn(x);cls(el,x)});
+}
+
+ids.forEach(id=>$(id).addEventListener('input',draw));
+document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{
+  b.dataset.p.split(',').forEach((val,i)=>{$(ids[i]).value=val});draw();
+}));
+draw();
+}
+</script>
+</body>
+</html>
