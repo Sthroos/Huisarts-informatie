@@ -41,6 +41,8 @@ input[type=range]:focus-visible{outline:3px solid var(--or);outline-offset:2px;b
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
 .presets button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .presets button:hover{border-color:var(--or)}
+.presets button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#10223a}
+.chosen{font-size:13.5px;color:var(--soft);margin:-12px 0 20px;min-height:1.4em}
 .presets button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
 .big b{font:700 clamp(48px,7vw,76px)/1 Outfit,sans-serif;white-space:nowrap}
@@ -91,12 +93,13 @@ footer{font-size:13.5px;color:var(--soft)}
 <div class="card">
 <h2>Schuif zelf</h2>
 <div class="presets" role="group" aria-label="Voorbeelden">
-<button type="button" data-p="50,60,0,60">Meer ketenzorg</button>
-<button type="button" data-p="-50,60,0,60">Ketenzorg afstoten</button>
-<button type="button" data-p="0,60,10,100">Meer consulten</button>
-<button type="button" data-p="50,60,0,5">Alleen mijn praktijk</button>
-<button type="button" data-p="0,60,0,60">Opnieuw</button>
+<button type="button" aria-pressed="false" data-p="50,60,0,60">Meer ketenzorg</button>
+<button type="button" aria-pressed="false" data-p="-50,60,0,60">Ketenzorg afstoten</button>
+<button type="button" aria-pressed="false" data-p="0,60,10,100">Meer consulten</button>
+<button type="button" aria-pressed="false" data-p="50,60,0,0">Alleen mijn praktijk</button>
+<button type="button" aria-pressed="false" data-p="0,60,0,60">Opnieuw</button>
 </div>
+<p class="chosen" id="chosen"></p>
 <div class="ctl">
 <label for="dn">Omzet naast het basisaanbod <output id="o-dn"></output></label>
 <input id="dn" type="range" min="-80" max="120" step="5" value="50">
@@ -113,29 +116,30 @@ footer{font-size:13.5px;color:var(--soft)}
 <small>Meer of minder declaraties in segment 1, met dezelfde praktijkkosten.</small>
 </div>
 <div class="ctl">
-<label for="p">Hoeveel praktijken doen dit? <output id="o-p"></output></label>
+<label for="p">Hoeveel andere praktijken doen dit ook? <output id="o-p"></output></label>
 <input id="p" type="range" min="0" max="100" step="5" value="60">
-<small>De NZa rekent met het landelijk gemiddelde. Doet maar één praktijk het, dan verandert het tarief vrijwel niet.</small>
+<small>Jouw praktijk doet altijd mee. De NZa rekent met het landelijk gemiddelde van duizenden praktijken. Doet jouw praktijk het alleen (0%), dan verandert het tarief vrijwel niet.</small>
 </div>
 </div>
 
 <div class="card result" aria-live="polite">
 <div class="big"><b id="tar"></b><span>basistarief (inschrijving en consult) na de volgende herijking</span></div>
 <div class="bars">
-<div class="bar"><div class="lab"><span>Kosten van de gemiddelde praktijk, inclusief norminkomen</span><span id="l-c"></span></div>
-<div class="track"><i class="a" id="c1"></i><i class="b" id="c2"></i></div></div>
 <div class="bar"><div class="lab"><span>Omzet van de gemiddelde praktijk</span><span id="l-r"></span></div>
 <div class="track"><i class="a" id="r1"></i><i class="b" id="r2"></i></div></div>
+<div class="bar"><div class="lab"><span>Kosten van de gemiddelde praktijk, inclusief NAC, zoals de NZa ze verdeelt</span><span id="l-c"></span></div>
+<div class="track"><i class="a" id="c1"></i><i class="b" id="c2"></i></div></div>
 </div>
-<div class="key"><em style="--c:var(--s1)">via basistarief (segment 1)</em><em style="--c:var(--s2)">via ketenzorg en vrije prijzen</em></div>
+<div class="key"><em style="--c:var(--s1)">basistarief (segment 1)</em><em style="--c:var(--s2)">ketenzorg en vrije prijzen</em></div>
+<p class="note" style="margin-top:-8px">De kostenbalk laat niet zien wat je werkelijk uitgeeft aan het basisaanbod. Hij laat zien hoe de NZa de totale kosten bij de herijking verdeelt: in dezelfde verhouding als de omzet. Groeit de omzet naast het basisaanbod, dan rekent de NZa een kleiner deel van alle kosten toe aan het basistarief. Dat gebeurt ook als die extra zorg niets extra kost.</p>
 <div class="who">
-<div><h3>Praktijk die meedoet</h3><p>Direct effect per jaar</p><b id="d-now"></b><p style="margin-top:8px">Na de herijking</p><b id="d-after"></b></div>
-<div><h3>Praktijk die niet meedoet</h3><p>Direct effect per jaar</p><b>€ 0</b><p style="margin-top:8px">Na de herijking</p><b id="n-after"></b></div>
+<div><h3>Jouw praktijk (doet mee)</h3><p>Direct effect op het resultaat, per jaar</p><b id="d-now"></b><p style="margin-top:8px">Effect op het resultaat na de herijking</p><b id="d-after"></b></div>
+<div><h3>Praktijk die niet meedoet</h3><p>Direct effect op het resultaat, per jaar</p><b>€ 0</b><p style="margin-top:8px">Effect op het resultaat na de herijking</p><b id="n-after"></b></div>
 </div>
-<p class="note">“Na de herijking” is wat de praktijkhouder overhoudt boven of onder het norminkomen, vergeleken met nu. Indexatie is buiten beschouwing gelaten.</p>
+<p class="note">Het resultaat is wat de praktijk overhoudt na aftrek van de kosten. De bedragen tonen de verandering ten opzichte van nu. Indexatie is buiten beschouwing gelaten.</p>
 </div>
 </div>
-<div class="wrap"><p class="note">Rekenvoorbeeld met afgeronde, verzonnen bedragen voor een gemiddelde praktijk: € 300.000 omzet uit het basistarief, € 100.000 uit ketenzorg en vrije prijzen en € 400.000 kosten inclusief norminkomen. Dat ligt dicht bij de verhouding van ongeveer 74% / 26% uit het NZa-kostprijsonderzoek over 2022. Echte praktijken verschillen.</p></div>
+<div class="wrap"><p class="note">Rekenvoorbeeld met afgeronde, verzonnen bedragen voor een gemiddelde praktijk: € 300.000 omzet uit het basistarief, € 100.000 uit ketenzorg en vrije prijzen en € 400.000 kosten inclusief de normatieve arbeidskostencomponent (NAC). Dat ligt dicht bij de verhouding van ongeveer 74% / 26% uit het NZa-kostprijsonderzoek over 2022. Echte praktijken verschillen.</p></div>
 </section>
 
 <section class="band alt">
@@ -144,8 +148,8 @@ footer{font-size:13.5px;color:var(--soft)}
 <p>De NZa bepaalt niet wat jij verdient. Zij stelt maximumtarieven vast die gemiddeld de kosten moeten dekken. Dat gaat in vier stappen.</p>
 <div class="steps">
 <div><span class="n">1</span><h3>Kosten meten</h3><p>Om de paar jaar volgt een kostprijsonderzoek bij een steekproef van praktijken. Het laatste ging over 2022 en bepaalt de tarieven vanaf 2025. Tussendoor worden de tarieven alleen geïndexeerd.</p></div>
-<div><span class="n">2</span><h3>Norminkomen erbij</h3><p>Voor de praktijkhouder telt de NZa een vast bedrag mee, de normatieve arbeidskostencomponent. In 2026 is dat € 219.479 per fulltime praktijkhouder (36 uur, 46 weken). Het is geen salaris: wat je overhoudt hangt af van je omzet en kosten.</p></div>
-<div><span class="n">3</span><h3>Verdelen naar omzet</h3><p>Praktijken verdienen ook buiten de NZa-tarieven, zoals met ketenzorg. De NZa neemt aan dat elke euro omzet evenveel winst oplevert. Komt 74% van de omzet uit het basistarief, dan moet het basistarief ook 74% van de kosten dekken.</p></div>
+<div><span class="n">2</span><h3>Arbeid van de praktijkhouder erbij</h3><p>Voor de praktijkhouder telt de NZa een vast bedrag mee: de normatieve arbeidskostencomponent (NAC), in 2026 € 219.479. Dat is een inkomensvergoeding plus toeslagen voor pensioen, Zorgverzekeringswet en arbeidsongeschiktheid. Het is dus geen brutosalaris. De NZa rekent een praktijkhouder als fulltime bij minimaal 36 uur per week én minimaal 46 weken per jaar. Wie minder werkt, krijgt naar rato minder NAC toegerekend. Wie meer werkt, krijgt nooit meer dan één NAC.</p></div>
+<div><span class="n">3</span><h3>Verdelen naar omzet</h3><p>Praktijken verdienen ook buiten de NZa-tarieven, zoals met ketenzorg. De NZa neemt aan dat tegenover elke euro omzet evenveel kosten staan, en verdeelt de kosten dus naar omzetaandeel. Komt 74% van de omzet uit het basistarief, dan moet het basistarief ook 74% van de kosten dekken.</p></div>
 <div><span class="n">4</span><h3>Delen door het aantal</h3><p>Dat deel van de kosten wordt verdeeld over alle gedeclareerde inschrijvingen, consulten en verrichtingen. Meer declaraties bij gelijke kosten betekent dus een lager bedrag per stuk.</p></div>
 </div>
 </div>
@@ -159,7 +163,7 @@ footer{font-size:13.5px;color:var(--soft)}
 <p><strong>Het effect komt jaren later.</strong> Wat praktijken nu doen, komt pas in beeld bij het volgende kostprijsonderzoek. Tot die tijd merk je er niets van.</p>
 <p><strong>Minder doen werkt omgekeerd, maar ook pas later.</strong> Stoppen praktijken met activiteiten buiten het basisaanbod, dan stijgt het basistarief bij de volgende herijking. Wie stopt, levert eerst omzet in.</p>
 <p><strong>Meer declareren verlaagt het bedrag per declaratie.</strong> Als het aantal consulten of verrichtingen stijgt zonder dat de kosten meestijgen, daalt het tarief per stuk bij de volgende berekening.</p>
-<p><strong>Het gaat niet om je inkomen.</strong> De NZa verrekent niet wat jij persoonlijk verdient. Wat telt is de verhouding in omzet en het aantal declaraties van de gemiddelde praktijk.</p>
+<p><strong>Het gaat niet om je inkomen.</strong> De NZa verrekent niet wat jij persoonlijk overhoudt. Wat telt is de verhouding in omzet en het aantal declaraties van de gemiddelde praktijk.</p>
 <p><strong>Er is ook een landelijke rem.</strong> De minister stelt een maximaal bedrag voor de huisartsenzorg vast. Wordt dat overschreden, dan kan via het macrobeheersinstrument geld worden teruggehaald.</p>
 </div>
 </div>
@@ -169,7 +173,7 @@ footer{font-size:13.5px;color:var(--soft)}
 <div class="wrap">
 <h2>Wat speelt er nu</h2>
 <ul>
-<li>Het College van Beroep voor het bedrijfsleven oordeelde op 18 november 2025 dat de NZa de tarieven 2023–2025 onvoldoende had onderbouwd, onder meer voor huisvesting en het norminkomen.</li>
+<li>Het College van Beroep voor het bedrijfsleven oordeelde op 18 november 2025 dat de NZa de tarieven 2023–2025 onvoldoende had onderbouwd, onder meer voor huisvesting en de NAC.</li>
 <li>Op 30 juni 2026 verhoogde de NZa de tarieven voor 2025 en 2026 gemiddeld met 2,2%, vooral voor huisvesting. De rekenmethode met verdeling naar omzet bleef staan.</li>
 <li>De LHV vindt dat de NZa de uren van praktijkhouders nog steeds ongelijk meetelt: boven 36 uur per week telt niets extra mee. Het beroep dient op 19 januari 2027 bij het CBb.</li>
 </ul>
@@ -233,9 +237,20 @@ function draw(){
   [['d-now',r.doerNow],['d-after',r.doerAfter],['n-after',r.nonAfter]].forEach(([id,x])=>{const el=$(id);el.textContent=Math.abs(x)<50?'€ 0':sgn(x);cls(el,x)});
 }
 
-ids.forEach(id=>$(id).addEventListener('input',draw));
-document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{
-  b.dataset.p.split(',').forEach((val,i)=>{$(ids[i]).value=val});draw();
+const btns=[...document.querySelectorAll('.presets button')];
+let active=null;
+function label(){
+  if(!active){$('chosen').textContent='';return}
+  const same=active.dataset.p.split(',').every((val,i)=>$(ids[i]).value===val);
+  $('chosen').textContent='Gekozen: '+active.textContent+(same?'':' (aangepast met de schuifjes)');
+}
+ids.forEach(id=>$(id).addEventListener('input',()=>{draw();label()}));
+btns.forEach(b=>b.addEventListener('click',()=>{
+  b.dataset.p.split(',').forEach((val,i)=>{$(ids[i]).value=val});
+  btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  active=b.textContent==='Opnieuw'?null:b;
+  if(!active)b.setAttribute('aria-pressed','false');
+  draw();label();
 }));
 draw();
 }
